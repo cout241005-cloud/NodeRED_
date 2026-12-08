@@ -1,0 +1,158 @@
+[
+    {
+        "id": "d20ed65836b907a3",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "d85529dfb2c1de1b",
+        "type": "inject",
+        "z": "d20ed65836b907a3",
+        "name": "Tao du lieu moi giay",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 280,
+        "wires": [
+            [
+                "190071f2ec98e2c0"
+            ]
+        ]
+    },
+    {
+        "id": "190071f2ec98e2c0",
+        "type": "function",
+        "z": "d20ed65836b907a3",
+        "name": "Tinh toan luu luong nuoc",
+        "func": "\n// 1. Tao luu luong nuoc ngau nhien tu 0.1 den 5.0\nlet flowRate = Math.floor(Math.random() * 50 + 1) / 10;\n\n// 2. Lay tong luong nuoc da luu\nlet total = flow.get(\"totalWater\") || 0;\n\n// 3. Lay thoi gian hien tai\nlet now = Date.now();\nlet previousTime = flow.get(\"previousTime\");\n\n// 4. Tinh thoi gian giua hai lan cap nhat\nlet dt = previousTime ? (now - previousTime) / 1000 : 1;\n\n// 5. Tinh luong nuoc da chay qua\nlet waterVolume = flowRate * dt;\n\n// 6. Cong don tong luong nuoc\ntotal = total + waterVolume;\n\n// 7. Luu du lieu vao Flow Context\nflow.set(\"totalWater\", total);\nflow.set(\"previousTime\", now);\n\n// 8. Dau ra 1: Gauge\nlet msg1 = {\n    payload: flowRate\n};\n\n// 9. Dau ra 2: Text\nlet msg2 = {\n    payload: \"Tong luong nuoc: \" + total.toFixed(2) + \" lit\"\n};\n\n// 10. Dau ra 3: Debug canh bao\nlet msg3 = null;\n\nif (flowRate > 4.0) {\n    msg3 = {\n        payload: \"Canh bao: Luu luong nuoc cao bat thuong! \"\n            + flowRate.toFixed(1) + \" lit/giay\"\n    };\n}\n\n// 11. Tra ve 3 dau ra\nreturn [msg1, msg2, msg3];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 280,
+        "wires": [
+            [
+                "c374c8abf16b4a41"
+            ],
+            [
+                "3d93b9238b0d9d5f"
+            ],
+            [
+                "933a7323186e6f16"
+            ]
+        ]
+    },
+    {
+        "id": "c374c8abf16b4a41",
+        "type": "ui_gauge",
+        "z": "d20ed65836b907a3",
+        "name": "Gauge luu luong",
+        "group": "7a0dfa16ddfd4c7c",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "gauge",
+        "label": "L/s",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "5",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 760,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "3d93b9238b0d9d5f",
+        "type": "ui_text",
+        "z": "d20ed65836b907a3",
+        "group": "7a0dfa16ddfd4c7c",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "\tText tong luong nuoc",
+        "label": "Tong luong nuoc da chay",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 760,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "933a7323186e6f16",
+        "type": "debug",
+        "z": "d20ed65836b907a3",
+        "name": "\tCanh bao luu luong cao",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 770,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "7a0dfa16ddfd4c7c",
+        "type": "ui_group",
+        "name": "\tLuu luong nuoc",
+        "tab": "342120b3495c14b8",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "342120b3495c14b8",
+        "type": "ui_tab",
+        "name": "Giam sat luu luong nuoc",
+        "icon": "\twater",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "3eb3e2d342fb4f45",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
